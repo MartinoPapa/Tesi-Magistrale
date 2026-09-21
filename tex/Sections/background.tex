@@ -2,6 +2,11 @@
 % moneyLaundering.tex (use thesis.tex as main file)
 %--------------------------------------------------------------
 \chapter{Background}\label{background}
+
+This chapter provides the theoretical foundations necessary to understand both the problem of money laundering and the technical methodologies employed to address it. 
+First, we introduce the domain of Anti-Money Laundering (AML), discussing common obfuscation tactics, structural patterns of illicit transactions, and the regulatory and ethical constraints that govern the field. 
+Subsequently, we formalize the framework of Graph Neural Networks (GNNs), detailing the specific architectures used in this work and analyzing their theoretical limitations in detecting complex, organized fraud rings.
+
 \section{Anti Money Laundering theory}
 \subsection{Financial Crime and Money Laundering}
 \label{moneyLaundering}
@@ -11,7 +16,7 @@ This section offers a theoretical introduction to money laundering providing a m
 \subsubsection{The Limitations of the Lonely Scammer}
 Individual scammers typically rely on simple and intuitive techniques to introduce illicit funds into the legitimate economy. One of the most prevalent methods is known as ``smurfing''. In simple terms, smurfing involves breaking down a large sum of illicit money into many smaller, inconspicuous chunks to deposit them without raising suspicion. 
 
-More formally, individual scammers rely on smurfing to avoid Anti-Money Laundering (AML) detection mechanisms, which usually flag transactions above a specific threshold $\tilde{x}$. By splitting their initial illicit funds $x$ into smaller transactions $x_n$, such that each transaction satisfies $x_n \leq \tilde{x}$, they minimize the risk of detection \cite{contreras2026strategic}. The mathematical expectation of profit $\pi_s$ for a scammer engaging in smurfing can be defined as:
+More formally, individual scammers rely on smurfing to avoid Anti-Money Laundering (AML) detection mechanisms, which usually flag transactions above a specific threshold $\tilde{x}$. By splitting their initial illicit funds $x$ into smaller transactions $x_n$, such that each transaction satisfies $x_n \leq \tilde{x}$, they minimize the risk of detection \cite{contreras2026strategic}. The mathematical formulation of the profit $\pi_s$ for a scammer engaging in smurfing can be defined as:
 \begin{equation}
     \pi_s = x(1-\nu)
 \end{equation}
@@ -27,14 +32,14 @@ By spreading the funds through a complex topology, the fraud ring successfully i
 \begin{equation}
     E[\pi_L] = p_L x - (1-p_L)T - c(L)
 \end{equation}
-where $E[\pi_L]$ is the expected profit, $p_L$ is the enhanced probability of evading detection when $L$ layers are used, $x$ is the total illicit funds, $T$ is the total penalty if caught, and $c(L)$ represents the monotonic cost function associated with establishing and maintaining the $L$ transaction layers. Because the fraud ring dramatically increases the probability of evading detection ($p_L \to 1$ as $L$ increases), the expected payoff remains highly profitable even when factoring in the complex layering costs $c(L)$ \cite{contreras2026strategic}. 
+where $E[\pi_L]$ is the expected profit under the probability $p_L$ of evading detection when $L$ layers are used, $x$ is the total illicit funds, $T$ is the total penalty if caught, and $c(L)$ represents the monotonic cost function associated with establishing and maintaining the $L$ transaction layers. Because the fraud ring increases the probability of evading detection ($p_L \to 1$ as $L$ increases), the expected payoff remains highly profitable even when factoring in the complex layering costs $c(L)$ \cite{contreras2026strategic}. 
 
 \subsubsection{Money Laundering patterns}\label{mlpatterns}
 Understanding the structural patterns that criminality assumes is fundamental to develop effective detection models and to employ strategies to enhance the explainability of them. According to the literature, there are 8 different patterns that are often used in money laundering \cite{AMLSim, AMLWorld}. 
 \begin{figure}
     \centering
     \includegraphics[width=1\textwidth]{IMG/laundering_patterns.jpg}
-    \caption{Money Laundering patterns}
+    \caption{Money Laundering patterns \cite{AMLWorld}}
     \label{fig:launderingPatterns}
 \end{figure}
 Which are: 
@@ -119,7 +124,13 @@ Hence, to prevent inadvertently incentivizing sophisticated criminal networks, d
 
 \subsection{Task description}
 \label{task}
-In this dissertation we consider the problem of Edge-Level money laundering detection. This means, considering the Graph $G = (V, E)$ as in Definition \ref{financialGraph}, trying to learn a function \(f\) that, for each transaction $e \in E$, predicts its class. In particular we will consider two different settings. A binary classification where each edge is labeled as fraudulent or licit and a multi-class classification where, in case of illicit transaction, we also predict the type of pattern, amongst the one described in Section \ref{mlpatterns}, it's involved in.
+In this dissertation we consider the problem of Edge-Level money laundering detection. 
+Consider the financial graph $G=(V,E)$ defined as follows.
+\begin{definition}[Financial Graph]\label{financialGraph}
+A financial graph is a directed graph $G = (V, E)$, where $V$ represents a set of financial entities (e.g. bank accounts or individuals), and $E$ represents a set of transactions between these entities. Each edge $e \in E$ is directed from the sender to the receiver and may be associated with features.
+\end{definition}
+
+We will try to learn a function \(f\) that, for each transaction $e \in E$, predicts its class. In particular we will consider two different settings. A binary classification where each edge is labeled as fraudulent or licit and a multi-class classification where, in case of illicit transaction, we also predict the type of pattern, amongst the one described in Section \ref{mlpatterns}, it's involved in.
 
 Formally we seek a function \(f\) that minimizes the error \(L(f)\) over a distribution \(\mathcal{D}\) of Graphs.
 \begin{equation}
@@ -134,26 +145,23 @@ This is just the theoretical overview of the problem. In Chapter \ref{approaches
 As mentioned in Section \ref{ethics_privacy_regulations}, the strict privacy regulations that governs the financial world, makes it hard to find real-world datasets. In this dissertation, for the reasons explained in Section \ref{patterns}, we will use the synthetic dataset \textit{IBM AMLSim}. This is perfect for our scope, since it provides edge lables for both binary and multiclass classification.
 
 % ------
-\section{Graph Neural Networks for AML}\label{sec:GNNintro}
-Nowadays financial services have been profoundly transformed by digitisation which resulted in transaction networks of unprecedented scale and complexity. 
-Classical machine learning approaches, like logistic regression, support vector machines, or standard neural networks, operate on tabular feature vectors and treat each data point as an independent, identically distributed observation. This assumption is fundamentally at odds with the relational nature of financial data, where the behaviour of an account cannot be understood in isolation but only in the context of the network of entities it interacts with. Graph Machine Learning (GML) addresses this gap by enabling models to operate directly on graph-structured data, learning representations that encode both the attributes of individual entities and the topology of their interactions~\cite{hamilton2020graph}.
+\section{Graph Neural Networks}\label{sec:GNNintro}
+Classical machine learning approaches, like logistic regression, support vector machines, or standard neural networks, operate on tabular feature vectors and treat each data point as an independent, identically distributed observation. This assumption is fundamentally at odds with the relational nature of many real-world datasets, where the behaviour of a single entity cannot be understood in isolation but only in the context of the network of entities it interacts with. Graph Machine Learning (GML) addresses this gap by enabling models to operate directly on graph-structured data, learning representations that encode both the attributes of individual entities and the topology of their interactions~\cite{hamilton2020graph}.
 
 The field of GML encompasses a wide spectrum of methodologies. Early approaches relied on hand-crafted structural descriptors, such as degree centrality, clustering coefficients, and motif counts, that were pre-computed and then fed into standard classifiers. A more principled family of methods, known as graph kernels, extended the idea of kernel machines to structured data by defining similarity functions over pairs of graphs or node neighbourhoods~\cite{kriege2020survey}. While both families have proven useful, they suffer from a common limitation: the feature extraction process is decoupled from the learning objective, preventing the model from adapting its graph representations to the task at hand.
 
-Modern GML overcomes this limitation through end-to-end learned representations. These methods are typically organised around three different types of tasks. \textit{Node-level} tasks assign a label or a continuous value to each node. \textit{Graph-level} tasks predict a property of an entire graph. \textit{Edge-level} tasks, finally, operate on edges and include both link prediction, that is inferring which connections are likely to form, and edge classification, which is precisely the setting adopted in this dissertation for the detection of fraudulent transactions.
+Modern GML overcomes this limitation through end-to-end learned representations. These methods are typically organised around three different types of tasks. \textit{Node-level} tasks assign a label or a continuous value to each node. \textit{Graph-level} tasks predict a property of an entire graph. \textit{Edge-level} tasks, finally, operate on edges and include both link prediction, that is inferring which connections are likely to form, and edge classification.
 
-Across all these tasks, Graph Neural Networks (GNNs) have emerged as the dominant paradigm. Their success stems from a principled inductive bias: rather than learning a fixed function of global graph statistics, GNNs propagate and transform information along the edges of the graph through an iterative message-passing mechanism. This allow them to produce node representations that are sensitive to the local neighbourhood structure while remaining equivariant to node permutations, a property that no tabular model can achieve. Furthermore, parameters are shared across all nodes and edges, making GNNs naturally scalable to graphs with millions of vertices. When node and edge attributes are available, as is the case in the financial graphs considered here, GNNs can combine topological signals with feature informations, resulting in representations that are far more expressive than either sources alone~\cite{wu2020comprehensive}.
+Across all these tasks, Graph Neural Networks (GNNs) have emerged as the dominant paradigm. Their success stems from a principled inductive bias: rather than learning a fixed function of global graph statistics, GNNs propagate and transform information along the edges of the graph through an iterative message-passing mechanism. This allow them to produce node representations that are sensitive to the local neighbourhood structure while remaining equivariant to node permutations, a property that no tabular model can achieve. Furthermore, parameters are shared across all nodes and edges, making GNNs naturally scalable to graphs with millions of vertices. When node and edge attributes are available, GNNs can combine topological signals with feature informations, resulting in representations that are far more expressive than either sources alone~\cite{wu2020comprehensive}.
+
+\subsection{Graph Neural Networks for AML}
+Nowadays financial services have been profoundly transformed by digitisation which resulted in transaction networks of unprecedented scale and complexity. The necessity of capturing complex interactions between accounts and transactions led to the idea of modeling the financial feed as a graph, where accounts are nodes and transactions are edges \cite{singh2019anti} (see Definition \ref{financialGraph}).
+
+In this context, GNNs rely on message passing to aggregate information from neighbors and learn representations of the nodes that will be given as input to a classifier or regressor to predict the probability that an account (Node-Level detection), a transaction (Edge-Level detection) or a subgraph (Graph-Level detection) is fraudulent. This is precisely the setting adopted in this dissertation for the detection of fraudulent transactions at the edge level. These methods allow to capture complex relationships, learn features automatically, handle dynamic graphs, and integrate multimodal data.
 
 In the following subsections we formalise the message-passing framework underpinning GNNs and discuss two specific architectures employed in this work, together with their theoretical limitations in the context of AML detection.
 
-\subsection{Graph Neural Networks definition}
-The necessity of capturing complex interactions between accounts and transactions led to the idea of modeling the financial feed as a graph, where accounts are nodes and transactions are edges \cite{singh2019anti}.
-
-\begin{definition}[Financial Graph]\label{financialGraph}
-A financial graph is a directed graph $G = (V, E)$, where $V$ represents a set of financial entities (e.g. bank accounts or individuals), and $E$ represents a set of transactions between these entities. Each edge $e \in E$ is directed from the sender to the receiver and may be associated with features.
-\end{definition}
-
-GNNs rely on message passing to aggregate information from neighbors and learn representations of the nodes that will be given as input to a classifier or regressor to predict the probability that an account (Node-Level detection), a transaction (Edge-Level detection) or a subgraph (Graph-Level detection) is fraudulent. These methods allow to capture complex relationships, learn features automatically, handle dynamic graphs, and integrate multimodal data.
+\subsection{Message Passing Framework}
 
 Formally the message passing process at the $k$-th layer in a GNN is defined as follows:
 \begin{equation}
@@ -207,7 +215,7 @@ The UPDATE function is then defined as:
 \end{equation}
 Notice how the UPDATE function is different for the last layer. This is due to the fact that it averages the single heads outputs to produce an embedding of dimension $d_{\text{out}}$ instead of concatenating them; which is the case for intermediate layers.
 
-The embeddings are then leveraged for edge classification. Let \((i,j)\) be an edge, his final representation will be the concatenation of the embedding of the source node \(h_i^{(L)}\), the embedding of the destination node \(h_j^{(L)}\) and the feature vector \(\ell_{ij}\). \([h_i^{(L)}, h_j^{(L)},\ell_{ij}]\) is then passed through a Multi-Layer Perceptron that computes the prediction.
+The embeddings are then leveraged for edge classification. Let \((i,j)\) be an edge, its final representation will be the concatenation of the embedding of the source node \(h_i^{(L)}\), the embedding of the destination node \(h_j^{(L)}\) and the feature vector \(\ell_{ij}\). \([h_i^{(L)}, h_j^{(L)},\ell_{ij}]\) is then passed through a Multi-Layer Perceptron that computes the prediction. Recalling the Financial Graph (Definition \ref{financialGraph}), this mechanism has a direct interpretation in the AML domain: the model predicts whether a transaction is fraudulent by evaluating the learned profile of the sender account (\(h_i^{(L)}\)), the learned profile of the receiver account (\(h_j^{(L)}\)), and the inherent characteristics of the transaction itself (\(\ell_{ij}\)).
 
 %--------------------------------------------------------------
 \subsection{Graph Isomorphism Networks}
@@ -228,7 +236,7 @@ where \(\varepsilon^{(k)}\) is a learnable parameter. In our implementation, we 
   \operatorname{MLP}(z) = W_2\,\operatorname{ReLU}\!\left(W_1 z + b_1\right) + b_2
 \end{equation}
 where \(W_1\), \(W_2\), \(b_1\) and \(b_2\) are learnable parameters.
-The embeddings are then leveraged for edge classification in the same way as for GAT.
+The embeddings are then leveraged for edge classification in the same way as for GAT. As previously described, in the context of the Financial Graph (Definition \ref{financialGraph}), this equates to predicting the illicit nature of a transaction based on the aggregated representations of the sender and receiver accounts, alongside the transaction features.
 
 %--------------------------------------------------------------
 \subsection{Limitations of Local Message Passing}

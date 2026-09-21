@@ -1,7 +1,7 @@
 %--------------------------------------------------------------
 % proposedModels.tex (use thesis.tex as main file)
 %--------------------------------------------------------------
-\chapter{Methodology}
+\chapter{Models and Experimental Setup}
 \label{approaches}
 %--------------------------------------------------------------
 
@@ -350,6 +350,7 @@ We begin by listing the hyperparameters that will need to be tuned across all th
   \item \(w\) (\texttt{laundry\_weight}): Positive-class weight used in the BCE loss.
 \end{itemize}
 \paragraph{GAGNN hyperparameters}
+\label{hyperparameters_desc}
 \begin{itemize}
   \item \(\beta\): Trade-off parameter in the Extended Markov Random Field (eMRF) layer that balances the influence of topological similarity \(\varepsilon\) and attribute similarity \(R_\zeta\) (Section~\ref{sec:emrf}).
   \item \texttt{mlp\_hidden\_dim}: Dimension of the hidden layers in the \(\operatorname{MLP}_{\text{node}}\), used to map the refined embeddings \(X^{(3)}\) to node-level classification logits (Section~\ref{sec:node_clf}).

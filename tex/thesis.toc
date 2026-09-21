@@ -11,18 +11,19 @@
 \contentsline {subsection}{\numberline {2.1.2}Ethics, Privacy and Regulations}{14}{subsection.2.1.2}%
 \contentsline {subsubsection}{AML Global Regulations}{14}{subsection.2.1.2}%
 \contentsline {subsubsection}{Ethical and practical issues}{15}{subsection.2.1.2}%
-\contentsline {subsection}{\numberline {2.1.3}Traditional AML methods}{17}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.3}Traditional AML methods}{16}{subsection.2.1.3}%
 \contentsline {subsection}{\numberline {2.1.4}The Growing Challenge}{18}{subsection.2.1.4}%
 \contentsline {subsection}{\numberline {2.1.5}Task description}{18}{subsection.2.1.5}%
-\contentsline {section}{\numberline {2.2}Graph Neural Networks for AML}{19}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Graph Neural Networks definition}{20}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}Graph Attention Networks}{21}{subsection.2.2.2}%
-\contentsline {subsection}{\numberline {2.2.3}Graph Isomorphism Networks}{22}{subsection.2.2.3}%
-\contentsline {subsection}{\numberline {2.2.4}Limitations of Local Message Passing}{23}{subsection.2.2.4}%
-\contentsline {subsubsection}{Weisfeiler-Leman test upperbound}{23}{subsection.2.2.4}%
+\contentsline {section}{\numberline {2.2}Graph Neural Networks}{19}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Graph Neural Networks for AML}{20}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Message Passing Framework}{21}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Graph Attention Networks}{21}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Graph Isomorphism Networks}{23}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}Limitations of Local Message Passing}{23}{subsection.2.2.5}%
+\contentsline {subsubsection}{Weisfeiler-Leman test upperbound}{23}{subsection.2.2.5}%
 \contentsline {subsubsection}{Oversmoothing}{24}{figure.caption.6}%
-\contentsline {subsubsection}{Oversquashing}{25}{figure.caption.6}%
-\contentsline {chapter}{\numberline {3}Methodology}{27}{chapter.3}%
+\contentsline {subsubsection}{Oversquashing}{26}{figure.caption.6}%
+\contentsline {chapter}{\numberline {3}Models and Experimental Setup}{27}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Group-Aware Graph Neural Networks}{27}{section.3.1}%
 \contentsline {subsection}{\numberline {3.1.1}Community-Centric Encoder}{28}{subsection.3.1.1}%
 \contentsline {subsection}{\numberline {3.1.2}Extended Markov Random Field Layer}{28}{subsection.3.1.2}%
@@ -53,12 +54,13 @@
 \contentsline {section}{\numberline {4.1}Hyperparameter Selection Results}{47}{section.4.1}%
 \contentsline {subsection}{\numberline {4.1.1}Loss Function Hyperparameters}{47}{subsection.4.1.1}%
 \contentsline {subsection}{\numberline {4.1.2}Architectural Hyperparameters}{48}{subsection.4.1.2}%
-\contentsline {section}{\numberline {4.2}Models Results}{49}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Evaluation Metrics}{51}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}General considerations}{52}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Binary Classification task}{54}{subsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.2.4}Multiclass Classification task}{55}{subsection.4.2.4}%
-\contentsline {section}{\numberline {4.3}Limitations}{68}{section.4.3}%
-\contentsline {chapter}{\numberline {5}Conclusions}{69}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Future Directions}{71}{section.5.1}%
+\contentsline {subsubsection}{Hyperparameter Relevance}{49}{table.caption.28}%
+\contentsline {section}{\numberline {4.2}Models Results}{52}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Evaluation Metrics}{52}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}General considerations}{53}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Binary Classification task}{55}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Multiclass Classification task}{56}{subsection.4.2.4}%
+\contentsline {section}{\numberline {4.3}Limitations}{64}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Conclusions}{71}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Future Directions}{73}{section.5.1}%
 \providecommand \tocbasic@end@toc@file {}\tocbasic@end@toc@file 

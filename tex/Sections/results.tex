@@ -64,7 +64,7 @@ For the number of attention heads and the value of \(\beta\) we trusted the pape
 Another interesting observation is that for both GAGNN-GIN and GAGNN-GAT the optimal parameters for the multiclass task suggest the need of a bigger model compared to the binary task. This is expected since usually more complex tasks require more complex models. 
 As we will see Section \ref{res}, those bigger models led to overfitting suggesting, in case of multiclass classification, the need of a bigger dataset to successfully complete the task. Due to our hardware limitations we couldn't afford to do that, but future works should consider using the IBM AMLSim Large Dataset to overcome this issue.
 
-Finally we notice how in GAGNN-GIN (Multiclass) the optimal number of layers is 3 which is different from the 2 of the binary case. This results toghether with the others displayed in table \ref{tab:res_phase2_gagnn_gin_multi} are to be considered with caution; as we will see GAGNN-GIN for the multiclass task didn't converge during the training and therefore the results are not reliable.
+Finally we notice how in GAGNN-GIN (Multiclass) the optimal number of layers is 3 which is different from the 2 of the binary case. This results toghether with the others displayed in table \ref{tab:res_phase2_gagnn_gin_multi} are to be considered with caution; as we will see GAGNN-GIN for the multiclass task didn't converge during the training (see Figure \ref{fig:loss_gagnn_gin_multi}) and therefore the results are not reliable.
 \begin{table}
 \centering
 \begin{tabular}{l c}
@@ -141,11 +141,22 @@ $\beta$ & 0.44  \\
 \label{tab:res_phase2_gagnn_gin_multi}
 \end{table}
 
+\subsubsection{Hyperparameter Relevance}
+
+A closer inspection of the grid search results allows us to draw some conclusions about the relative importance of the explored hyperparameters for each architecture.
+
+For the \textbf{GAGNN-GAT} model on the binary class, the dominant hyperparameter was instead \texttt{nn\_t\_hidden\_dim}. Across all the experiments in which only \texttt{nn\_t\_hidden\_dim} varied, the configuration with \texttt{nn\_t\_hidden\_dim} = 256 consistently outperformed the one with \texttt{nn\_t\_hidden\_dim} = 128. The best configuration using \texttt{nn\_t\_hidden\_dim} = 256 achieved a validation loss of \(0.9769\), against the best of \(1.0819\) obtained with \texttt{nn\_t\_hidden\_dim} = 128, a difference of approximately \(10.6\%\). In contrast, \texttt{out\_dim} and \texttt{mlp\_hidden\_dim} had a comparatively smaller and less consistent influence on the final validation loss.
+
+Continuing, for the \textbf{GAGNN-GIN} model on the binary class, the most impactful parameter proved to be the number of layers \(L\). Configurations with \(L = 2\) consistently outperformed those with \(L = 3\): the best 2-layer model achieved a validation loss of \(1.0045\), whereas the best 3-layer model only reached \(1.1008\), a relative degradation of approximately \(9.6\%\). The effect of \texttt{gin\_mlp\_hidden\_dim} is comparatively secondary: increasing it from 128 to 256 improved performance by roughly \(4.2\%\) within the 2-layer setting (from \(1.0483\) to \(1.0045\)), but was insufficient to compensate for the penalty introduced by the additional layer. This suggests that, on the IBM AMLSim small dataset, deeper GIN stacks are more prone to oversmoothing or overfitting, making depth the critical design choice.
+
+Finally, for the multiclass task, we only focus on the results of \textbf{GAGNN-GAT} since \textbf{GAGNN-GIN} failed to converge.
+For the \textbf{GAGNN-GAT} model on the multiclass task, the grid search reveals the same sensitivity pattern for the number of layers \(L\). On the contrary the best overall configuration was the one with the largest capacity for both \texttt{out\_dim} and \texttt{mlp\_hidden\_dim}, achieving a validation loss of \(2.5963\) against the \(2.7331\) of the smallest configuration (\texttt{out\_dim} = 128, \texttt{mlp\_hidden\_dim} = 128), a relative improvement of approximately \(5.4\%\). The interaction between the two parameters is non-trivial: increasing \texttt{mlp\_hidden\_dim} alone from 128 to 256 while keeping \texttt{out\_dim} = 128 actually \emph{worsened} performance (from \(2.7331\) to \(\approx 3.0038\), a degradation of $\sim$$9.9\%$), whereas increasing \texttt{out\_dim} alone to 256 with \texttt{mlp\_hidden\_dim} = 128 yielded the worst result ($\approx 3.6211$). This suggests that on the harder nine-class problem, the two capacity parameters must be scaled jointly: a larger output representation (\texttt{out\_dim}) is only beneficial when paired with a sufficiently expressive classifier head (\texttt{mlp\_hidden\_dim}), and vice versa.
+
 \section{Models Results}\label{res}
 
 In this section we present and discuss the results obtained by training GAGNN with GAT and GIN backbones on both binary and multiclass classification tasks and we compare them with the results obtained by training standard GNNs on the same tasks.
 
-As expected the binary task was easier to solve. Due to our hardware limitations we cannot afford to use a larger dataset that would allow the training of bigger models and with that better performances on the multiclass tak. The question that we will try to answer is whether the GAGNN architecture could be usefull also for multiclass detection or if it only performs well on the binary task. 
+As expected the binary task was easier to solve. Due to our hardware limitations we cannot afford to use a larger dataset that would allow the training of bigger models and with that better performances on the multiclass task. The question that we will try to answer is whether the GAGNN architecture could be usefull also for multiclass detection or if it only performs well on the binary task. 
 
 \subsection{Evaluation Metrics}\label{subsec:eval_metrics}
  Let \(TP\) be the number of True Positives, \(TN\) the number of True Negatives, \(FP\) the number of False Positives, and \(FN\) the number of False Negatives.
@@ -174,7 +185,7 @@ In the multiclass setting, these metrics are computed using a macro or weighted 
 \subsection{General considerations}
 We begin by providing some considerations regarding training dynamics that are common to all the models.
 
-As we can see in Figures \ref{fig:loss_gagnn_gat_bin}, \ref{fig:loss_gagnn_gat_multi}, \ref{fig:loss_gagnn_gin_bin}, \ref{fig:loss_gagnn_gin_multi}, \ref{fig:loss_baseline_gat_bin}, \ref{fig:loss_baseline_gat_multi}, \ref{fig:loss_baseline_gin_bin} and \ref{fig:loss_baseline_gin_multi}, the training loss and the patience loss, albeit less for the latter, tend to be a bit noisy. This is mainly due to the fact that the losses are computed on mini batches of 256 nodes instead of on the entire dataset. Furthermore, while is true that for the validation loss we consider all the neighborhood of the sampled nodes (\texttt{num\_neighbors} = [-1,-1,-1]); for the training mini-batches, in regard to reduce the computational cost, we only considered 15 of the adjacent neighbors, 10 neighbors for each of those 15 and, in case of a 3 layer GNN, another 10 neighbors for each of those 10 \(\times\) 15 (\texttt{num\_neighbors} = [15, 10, 10]). This introduces further noise in the loss computation and it's probably the reason why in some experiments the training loss is not as smooth as we expect it to be. 
+As we can see in Figures \ref{fig:loss_gagnn_gat_bin}, \ref{fig:loss_gagnn_gat_multi}, \ref{fig:loss_gagnn_gin_bin}, \ref{fig:loss_gagnn_gin_multi}, \ref{fig:loss_baseline_gat_bin}, \ref{fig:loss_baseline_gat_multi}, \ref{fig:loss_baseline_gin_bin} and \ref{fig:loss_baseline_gin_multi}, the training loss and the patience loss, albeit less for the latter, tend to be a bit noisy in every experiment. This is mainly due to the fact that the losses are computed on mini batches of 256 nodes instead of on the entire dataset. Furthermore, while is true that for the validation loss we consider all the neighborhood of the sampled nodes (\texttt{num\_neighbors} = [-1,-1,-1]); for the training mini-batches, in regard to reduce the computational cost, we only considered 15 of the adjacent neighbors, 10 neighbors for each of those 15 and, in case of a 3 layer GNN, another 10 neighbors for each of those 10 \(\times\) 15 (\texttt{num\_neighbors} = [15, 10, 10]). This introduces further noise in the loss computation and it's probably the reason why in some experiments the training loss is not as smooth as we expect it to be. 
 
 Another interesting thing is how the GIN models tend to converge faster than the GAT ones; this is probably due to the five heads (\(H=5\)) used in the GAT model which introduces more parameters to train and with that a larger search space for the optimization algorithm to explore. Probably for the same reasons, baseline models converge faster than GAGNN models, which again introduce more parameters to train. 
 
@@ -190,11 +201,31 @@ Regarding the backbone architectures, the core strength of GAT lies in its abili
 
 \subsection{Binary Classification task}
 
+Table~\ref{tab:res_binary_summary} summarizes the results of the 4 models for the binary classification task. 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Model} & \textbf{F1-Score} & \textbf{Recall} & \textbf{ROC-AUC} & \textbf{Accuracy} \\
+\hline
+GAGNN-GAT & \textbf{0.85} & 0.86 & \textbf{0.9065} & \textbf{0.9268} \\
+GAGNN-GIN & 0.80 & \textbf{0.87} & 0.9025 & 0.8778 \\
+GAT & 0.84 & 0.84 & 0.9053 & 0.9226 \\
+GIN & 0.84 & 0.84 & 0.8889 & 0.9260 \\
+\hline
+\end{tabular}
+\caption{Summary of the results for the binary classification task (metrics are macro-averaged where applicable).}
+\label{tab:res_binary_summary}
+\end{table}
+
 When analyzing the results for the binary classification task, it is crucial to establish the priority of the metrics involved. In the context of Anti-Money Laundering (AML), the primary objective is to detect as many illicit transactions as possible. Therefore, achieving a high Recall on the fraudulent class (labeled as \textit{Laundering}) is far more important than maximizing overall accuracy or precision. Failing to flag a money laundering attempt as suspicious (a False Negative) could lead to severe legal and financial repercussions for a financial institution, which vastly outweigh the operational cost of investigating a legitimate account that was falsely flagged (a False Positive).
 
-Bearing this in mind, the GAGNN-GIN model yielded the most compelling results from a strict risk-aversion standpoint. It achieved an outstanding recall of \(0.86\) on the Laundering class, significantly outperforming the standard GIN baseline (\(0.71\)). However, this high sensitivity came at the cost of precision (\(0.54\)), leading to a higher number of false positives which dragged its overall accuracy down to \(0.8778\). 
+Bearing this in mind, the GAGNN-GIN model yielded the most compelling results from a strict risk-aversion standpoint. It achieved an outstanding recall of \(0.86\) on the Laundering class (see Figure \ref{fig:eval_gagnn_gin_bin}), significantly outperforming the standard GIN baseline (\(0.71\)). However, this high sensitivity came at the cost of precision (\(0.54\)), leading to a higher number of false positives which dragged its overall accuracy down to \(0.8778\). 
 
 If a more balanced approach is desired, the GAGNN-GAT model proved to be the best overall performer. It achieved the highest Accuracy (\(0.9268\)), ROC-AUC (\(0.9065\)), and F1-Score (\(0.75\)) on the minority class among all the tested models. Crucially, it maintained a strong recall of \(0.76\) while keeping precision relatively high (\(0.73\)), proving that the GAGNN architecture successfully improved upon the standard GAT baseline across every single metric.
+
+For the sake of completeness, the full evaluation reports and confusion matrices are left in Figures~\ref{fig:eval_gagnn_gat_bin}, \ref{fig:cm_gagnn_gat_bin}, \ref{fig:eval_gagnn_gin_bin}, \ref{fig:cm_gagnn_gin_bin}, \ref{fig:eval_baseline_gat_bin}, \ref{fig:cm_baseline_gat_bin}, \ref{fig:eval_baseline_gin_bin}, and \ref{fig:cm_baseline_gin_bin}.
 
 \begin{figure}
   \centering
@@ -354,6 +385,24 @@ weighted avg       0.92      0.93      0.93      6341
 
 \subsection{Multiclass Classification task}
 
+Table~\ref{tab:res_multiclass_summary} summarizes the results of the 4 models for the multiclass classification task. 
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Model} & \textbf{F1-Score} & \textbf{Recall} & \textbf{ROC-AUC} & \textbf{Accuracy} \\
+\hline
+GAGNN-GAT & 0.18 & 0.26 & 0.6639 & 0.2810 \\
+GAGNN-GIN & 0.05 & 0.16 & 0.5777 & 0.1187 \\
+GAT & 0.24 & 0.32 & 0.7104 & 0.3595 \\
+GIN & \textbf{0.31} & \textbf{0.38} & \textbf{0.7408} & \textbf{0.4526} \\
+\hline
+\end{tabular}
+\caption{Summary of the results for the multiclass classification task (metrics are macro-averaged where applicable).}
+\label{tab:res_multiclass_summary}
+\end{table}
+
 Unlike the binary setting, the multiclass classification task proved to be exceedingly difficult for the GAGNN architecture. The best performance was surprisingly achieved by the standard GIN baseline model, which reached an accuracy of \(0.4526\) and a ROC-AUC of \(0.7408\). In contrast, the GAGNN models struggled significantly: the GAGNN-GAT achieved an accuracy of only \(0.2810\), while the GAGNN-GIN model effectively failed to learn, halting its convergence early with an accuracy of \(0.1187\). 
 
 There are several factors that could explain why the GAGNN models failed in this scenario.
@@ -365,6 +414,8 @@ Since the GAGNN architectures introduce a significantly higher number of trainab
 This doesn't necessary mean that the GAGNN architectures are not suitable for this task but it's clear that a bigger dataset is necessary to properly leverage its architectural complexity. 
 
 Regarding the failure to converge for the GAGNN-GIN model, this can also be blamed on the assumption that optimal values of \(c_1,c_2\) and \(c_3\) found for the GAT model can be directly translated to the GIN model. The two architectures, albeit very similar, could work better with different degrees of importance assigned to the different loss components. 
+
+For the sake of completeness, the full evaluation reports and confusion matrices are left in Figures~\ref{fig:eval_gagnn_gat_multi}, \ref{fig:cm_gagnn_gat_multi}, \ref{fig:eval_gagnn_gin_multi}, \ref{fig:cm_gagnn_gin_multi}, \ref{fig:eval_baseline_gat_multi}, \ref{fig:cm_baseline_gat_multi}, \ref{fig:eval_baseline_gin_multi}, and \ref{fig:cm_baseline_gin_multi}.
 
 \begin{figure}
   \centering
